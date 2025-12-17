@@ -1,65 +1,151 @@
-import Image from "next/image";
+"use client";
+
+import Navigation from "./screen/nav/page";
+import { Button } from "@/components/ui/button";
+import { Poppins } from "next/font/google";
+import Hero from "./screen/hero/page";
+import { Switch } from "@/components/ui/switch";
+import { useEffect, useState } from "react";
+import Features from "./screen/features/page";
+import { motion, useScroll } from "motion/react";
+import Link from "next/link";
+import { TimelineDemo } from "./screen/how-it-works/page";
+// zustand store
+import useStore from "./global-state/store";
+
+const poppins = Poppins({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
 
 export default function Home() {
+  const [activeThem, setActiveThem] = useState("dark");
+
+  const { scrollYProgress } = useScroll();
+
+  const isDark = useStore((state: any) => state.isDark);
+  const toggleTheme = useStore((state: any) => state.toggleTheme);
+
+  useEffect(() => {
+    console.log("isDark from store:", isDark);
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme == "system" || !savedTheme) {
+      applySystemTheme();
+      setActiveThem("system");
+    } else {
+      applyTheme(savedTheme);
+      setActiveThem(savedTheme);
+    }
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handleChangeSystemTheme = (e: MediaQueryListEvent) => {
+      if (activeThem === "system") {
+        applySystemTheme();
+      }
+    };
+
+    mediaQuery.addEventListener("change", handleChangeSystemTheme);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleChangeSystemTheme);
+    };
+  }, []);
+
+  const applyTheme = (theme: any) => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+      toggleTheme();
+    } else {
+      document.documentElement.classList.remove("dark");
+      toggleTheme();
+    }
+  };
+
+  const handleThemeChange = (newTheme: any) => {
+    console.log(newTheme);
+    console.log("Before setActiveThem:", isDark);
+    setActiveThem(newTheme);
+    localStorage.setItem("theme", newTheme);
+    if (newTheme === "system") {
+      applySystemTheme();
+    } else {
+      applyTheme(newTheme);
+    }
+  };
+
+  const applySystemTheme = () => {
+    const isSystemDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+    if (isSystemDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
+
+  const page = (
+    <main>
+      <header
+        className={
+          poppins.className +
+          " flex h-[65px] items-center justify-between px-18 border-b sticky top-0 bg-background z-999"
+        }
+      >
+        <Link
+          href="/"
+          className="font-bold text-2xl text-transparent bg-clip-text bg-gradient-to-r from-primary via-emerald-400 to-emerald-500 cursor-pointer"
+        >
+          PT ZYX TBK.
+        </Link>
+        <Navigation />
+        <div className="flex gap-4 items-center">
+          <Switch
+            onClick={() =>
+              handleThemeChange(activeThem === "light" ? "dark" : "light")
+            }
+            checked={activeThem === "dark"}
+            aria-label="Toggle theme"
+          />
+          <Button
+            className="font-bold text-lg bg-gradient-to-r from-primary  to-emerald-500 "
+            onClick={() => (window.location.href = "/auth/login")}
+          >
+            Login
+          </Button>
+        </div>
+      </header>
+      <section>
+        <Hero />
+        {/* glow 2 side primary and emerald */}
+        <div
+          className="absolute top-0 left-0 w-100 h-100 bg-gradient-to-tr from-primary to-emerald-400 
+      rounded-full opacity-30 blur-3xl animate-blob animation-delay-2000"
+        ></div>
+        <div
+          className="absolute bottom-0 right-0 w-100 h-100 bg-gradient-to-tr from-emerald-400 to-primary 
+      rounded-full opacity-30 blur-3xl animate-blob animation-delay-4000"
+        ></div>
+        <Features />
+        {/* glow 1 side primary and emerald */}
+        <TimelineDemo />
+      </section>
+    </main>
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <motion.div
+        id="scroll-indicator"
+        className="fixed top-0 left-0 right-0 h-2 bg-gradient-to-r from-primary to-emerald-400"
+        style={{
+          scaleX: scrollYProgress,
+          zIndex: 9999,
+          transformOrigin: "0%",
+        }}
+      />
+      {page}
+    </>
   );
 }
